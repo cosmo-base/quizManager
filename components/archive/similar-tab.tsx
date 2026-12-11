@@ -5,9 +5,10 @@ import { RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 import { useQuiz } from "@/lib/store/quiz-store"
 import { getBackend } from "@/lib/services"
-import type { ArchiveSimilarCandidates, ArchiveSimilarCard } from "@/lib/services/gas-contract"
+import type { ArchiveQuestionSummary, ArchiveSaveNoticeInput, ArchiveSimilarCandidates, ArchiveSimilarCard } from "@/lib/services/gas-contract"
 import { errorMessage } from "@/lib/archive"
-import { ARCHIVE_PLATFORM_LABEL } from "@/lib/archive-filter"
+import { ArchiveQuestionCard } from "./question-card"
+import { ArchiveQuestionEditor } from "./question-editor"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { EmptyState } from "@/components/shared/states"
@@ -17,26 +18,8 @@ const PAGE = 100
 type Candidate = ArchiveSimilarCandidates["candidates"][number]
 const keyOf = (c: Candidate) => `${c.a.id}|${c.b.id}`
 
-function Card({ q, onOpen }: { q: ArchiveSimilarCard; onOpen: (id: string) => void }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-lg bg-muted/40 p-3 text-sm">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <button type="button" className="font-mono text-sm text-primary underline-offset-4 hover:underline" onClick={() => onOpen(q.id)}>
-          {q.id}
-        </button>
-        <span>{q.postedOn}</span>
-        <span>{q.platforms.map((p) => ARCHIVE_PLATFORM_LABEL[p] ?? p).join("・")}</span>
-        {q.status === "stopped" && <Badge variant="destructive">停止中</Badge>}
-        {q.similarGroup && <span className="rounded border border-border px-1 font-mono">似：{q.similarGroup}</span>}
-      </div>
-      <p className="whitespace-pre-wrap">{q.text}</p>
-      <p className="text-xs text-muted-foreground">正解：{q.correctText}</p>
-    </div>
-  )
-}
-
 /** 似た問題の候補：運営が見て「まとめる（1回に1問まで）」か「違う（候補から外す）」を選ぶ */
-export function ArchiveSimilarTab({ canEdit, onOpenQuestion }: { canEdit: boolean; onOpenQuestion: (id: string) => void }) {
+export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean; onDraftNotice: (draft: ArchiveSaveNoticeInput) => void }) {
   const { state } = useQuiz()
   const backend = getBackend(state.settings.dataMode)
   const [data, setData] = useState<ArchiveSimilarCandidates | null>(null)
@@ -44,6 +27,20 @@ export function ArchiveSimilarTab({ canEdit, onOpenQuestion }: { canEdit: boolea
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
+  // 問題IDを押したら、このタブのまま問題の画面をポップアップで開く
+  const [openId, setOpenId] = useState<string | null>(null)
+  // 選択肢すべてを出すため、問題の一覧（選択肢・正解入り）も読む。読めなければ正解の文字だけを出す
+  const [byId, setById] = useState<Record<string, ArchiveQuestionSummary>>({})
+  useEffect(() => {
+    backend
+      .archiveListQuestions()
+      .then((r) => setById(Object.fromEntries(r.questions.map((q) => [q.id, q]))))
+      .catch(() => setById({}))
+  }, [backend])
+  const card = (q: ArchiveSimilarCard) => {
+    const full = byId[q.id]
+    return <ArchiveQuestionCard q={full ? { ...q, choices: full.choices, correct: full.correct } : q} onOpen={setOpenId} />
+  }
 
   const load = useCallback(() => {
     setLoading(true)
@@ -110,8 +107,8 @@ export function ArchiveSimilarTab({ canEdit, onOpenQuestion }: { canEdit: boolea
                 {c.hint && <Badge variant="outline">答えが出る組（すでに同じ回には出しません）</Badge>}
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <Card q={c.a} onOpen={onOpenQuestion} />
-                <Card q={c.b} onOpen={onOpenQuestion} />
+                {card(c.a)}
+                {card(c.b)}
               </div>
               {canEdit && (
                 <div className="flex flex-wrap gap-2">
@@ -132,6 +129,27 @@ export function ArchiveSimilarTab({ canEdit, onOpenQuestion }: { canEdit: boolea
           もっと見る
         </Button>
       )}
+      <ArchiveQuestionEditor
+        questionId={openId}
+        canEdit={canEdit}
+        onClose={() => setOpenId(null)}
+        onSaved={(sum) => {
+          // 一覧の選択肢と、候補のカードを新しい内容にする。同じまとまりになった組は候補から外す
+          setById((prev) => (prev[sum.id] ? { ...prev, [sum.id]: { ...prev[sum.id], ...sum } } : prev))
+          const patch = (c: ArchiveSimilarCard): ArchiveSimilarCard =>
+            c.id === sum.id ? { ...c, text: sum.text ?? c.text, status: sum.status ?? c.status, similarGroup: sum.similarGroup ?? c.similarGroup } : c
+          setData((d) => {
+            if (!d) return d
+            const next = d.candidates.map((x) => ({ ...x, a: patch(x.a), b: patch(x.b) }))
+            const kept = next.filter((x) => (x.a.similarGroup || x.a.id) !== (x.b.similarGroup || x.b.id))
+            return { total: Math.max(0, d.total - (next.length - kept.length)), candidates: kept }
+          })
+        }}
+        onDraftNotice={(draft) => {
+          setOpenId(null)
+          onDraftNotice(draft)
+        }}
+      />
     </div>
   )
 }

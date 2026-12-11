@@ -11,12 +11,14 @@ import { EmptyState, PermissionNote } from "@/components/shared/states"
 import { ArchiveQuestionsTab } from "@/components/archive/questions-tab"
 import { ArchiveReportsTab } from "@/components/archive/reports-tab"
 import { ArchiveSimilarTab } from "@/components/archive/similar-tab"
+import { ArchiveGroupsTab } from "@/components/archive/groups-tab"
 import { ArchiveNoticesTab } from "@/components/archive/notices-tab"
 import type { ArchiveSaveNoticeInput } from "@/lib/services/gas-contract"
 
 const TABS = [
   { value: "questions", label: "問題" },
   { value: "similar", label: "似た問題" },
+  { value: "groups", label: "まとまり" },
   { value: "reports", label: "誤り報告" },
   { value: "notices", label: "お知らせ" },
 ] as const
@@ -33,6 +35,13 @@ function ArchiveContent() {
   // 問題の画面から「訂正のお知らせを作る」を押したときの下書き
   const [noticeDraft, setNoticeDraft] = useState<ArchiveSaveNoticeInput | null>(null)
   const canEdit = can("approve")
+  // 問題の画面から「訂正のお知らせを作る」を押したとき：お知らせのタブで下書きを開く
+  const draftNotice = (draft: ArchiveSaveNoticeInput) => {
+    setNoticeDraft(draft)
+    setOpenId(null)
+    setTab("notices")
+    router.replace("/archive?tab=notices")
+  }
 
   const openQuestion = (id: string | null) => {
     setOpenId(id)
@@ -91,16 +100,14 @@ function ArchiveContent() {
             canEdit={canEdit}
             openId={openId}
             onOpen={openQuestion}
-            onDraftNotice={(draft) => {
-              setNoticeDraft(draft)
-              setOpenId(null)
-              setTab("notices")
-              router.replace("/archive?tab=notices")
-            }}
+            onDraftNotice={draftNotice}
           />
         </TabsContent>
         <TabsContent value="similar">
-          <ArchiveSimilarTab canEdit={canEdit} onOpenQuestion={openQuestion} />
+          <ArchiveSimilarTab canEdit={canEdit} onDraftNotice={draftNotice} />
+        </TabsContent>
+        <TabsContent value="groups">
+          <ArchiveGroupsTab canEdit={canEdit} onDraftNotice={draftNotice} />
         </TabsContent>
         <TabsContent value="reports">
           <ArchiveReportsTab canEdit={canEdit} onOpenQuestion={openQuestion} />
