@@ -498,8 +498,8 @@ export interface ArchivePairRow {
   status: ArchiveQuestionStatus
   /** 今の扱い */
   decision: "block" | "allow"
-  /** auto：答えの文字が相手の問題文にある（自動）／manual：運営が決めた */
-  source: "auto" | "manual"
+  /** auto：答えの文字が相手の問題文にある（自動）／manual：運営が決めた／review：未確認（一緒に出してよい扱い。移し替えで一緒に出るようになった組など） */
+  source: "auto" | "manual" | "review"
   /** 自動でも見つかる組なら、その答えの文字 */
   word: string
   /** 運営が決めたときの担当者と日時 */
@@ -517,17 +517,27 @@ export interface ArchiveSimilarCard {
   status: ArchiveQuestionStatus
 }
 
-/** archiveSimilarCandidates：問題文と正解が近いのに、まだ決めていない組（近い順）。自動で一緒に出さない組は除く */
+/** archiveSimilarCandidates：まだ決めていない組。先頭は未確認の組、その後に問題文と正解が近い組（近い順）。自動で一緒に出さない組は除く */
 export interface ArchiveSimilarCandidates {
   /** 候補の全数（返したのは先頭の limit 組） */
   total: number
+  /** うち未確認の組・近い組の数（GAS 1.9.0 から） */
+  reviewTotal?: number
+  similarTotal?: number
   candidates: {
     a: ArchiveSimilarCard
     b: ArchiveSimilarCard
-    /** 近さ（0〜1） */
+    /** 近さ（0〜1。未確認の組で近さの計算に入っていなければ 0） */
     score: number
+    /** 未確認の組（移し替えで一緒に出るようになった組など）。GAS 1.9.0 から */
+    review?: boolean
+    /** 未確認になった理由（例：1.8.0 のまとまり Q-0439 で同じまとまりだった組） */
+    reviewNote?: string
   }[]
 }
+
+/** 似た問題の候補の絞り込み：review（未確認だけ）／similar（近い組だけ）／""（両方） */
+export type ArchiveSimilarOnly = "" | "review" | "similar"
 
 export interface ArchiveNotice {
   noticeId: string

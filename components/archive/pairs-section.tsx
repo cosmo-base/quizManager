@@ -33,7 +33,13 @@ function Row({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <span className="font-mono text-sm text-foreground">{r.id}</span>
-          {r.source === "auto" ? <span>自動：答えの文字「{r.word}」</span> : <span>運営が決めた{r.by ? `（${r.by}${r.at ? `・${formatJst(r.at)}` : ""}）` : ""}</span>}
+          {r.source === "auto" ? (
+            <span>自動：答えの文字「{r.word}」</span>
+          ) : r.source === "review" ? (
+            <span>未確認（まとまりをやめたときに一緒に出るようになった組。確認するまでは一緒に出ます）</span>
+          ) : (
+            <span>運営が決めた{r.by ? `（${r.by}${r.at ? `・${formatJst(r.at)}` : ""}）` : ""}</span>
+          )}
           {r.source === "manual" && r.word && <span>（自動でも「{r.word}」で見つかる組）</span>}
           {r.status === "stopped" && <span>・停止中</span>}
         </div>
@@ -74,7 +80,8 @@ export function ArchivePairsSection({
   if (!detail.pairs) return null
   const id = detail.question.id
   const blocked = detail.pairs.filter((r) => r.decision === "block")
-  const allowed = detail.pairs.filter((r) => r.decision === "allow")
+  const reviews = detail.pairs.filter((r) => r.source === "review")
+  const allowed = detail.pairs.filter((r) => r.decision === "allow" && r.source !== "review")
 
   const decide = (other: string, decision: ArchivePairDecision) => {
     const target = other.normalize("NFKC").trim().toUpperCase()
@@ -119,6 +126,16 @@ export function ArchivePairsSection({
             一緒に出さない問題を足す
           </Button>
         </div>
+      )}
+      {reviews.length > 0 && (
+        <details className="mt-1" open>
+          <summary className="cursor-pointer text-xs font-medium">未確認の問題（{reviews.length}）</summary>
+          <ul className="mt-1.5 flex max-h-60 flex-col gap-1.5 overflow-y-auto">
+            {reviews.map((r) => (
+              <Row key={r.id} r={r} busy={busy} canEdit={canEdit} onDecide={decide} actions={[{ label: "一緒に出さない", decision: "block" }, { label: "一緒に出してよい", decision: "allow" }]} />
+            ))}
+          </ul>
+        </details>
       )}
       {allowed.length > 0 && (
         <details className="mt-1">

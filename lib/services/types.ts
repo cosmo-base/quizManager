@@ -1,6 +1,6 @@
 import type { AIInsight, FactCheck, Integration, PostJob, Question, ResponseSnapshot } from "@/lib/types"
 import type { ChoiceLabel, Role } from "@/lib/types"
-import type { ArchiveNotice, ArchiveQuestionDetail, ArchiveQuestionSummary, ArchiveReport, ArchiveReportStatus, ArchiveSaveNoticeInput, ArchiveSaveQuestionInput, ArchiveSimilarCandidates, ArchivePairDecision } from "./gas-contract"
+import type { ArchiveNotice, ArchiveQuestionDetail, ArchiveQuestionSummary, ArchiveReport, ArchiveReportStatus, ArchiveSaveNoticeInput, ArchiveSaveQuestionInput, ArchiveSimilarCandidates, ArchivePairDecision, ArchiveSimilarOnly } from "./gas-contract"
 import type { GasAutomationStatus, GasMe, GasPastQuestion, GasPostJob, GasQuestion, GasRoleRequest, GasStatus, GasUser, GenerateQuestionsInput, GenerateQuestionsResult, ImportQuestionInput, ImportQuestionsResult, SaveQuestionInput } from "./gas-contract"
 
 export interface InsightRequest {
@@ -69,7 +69,7 @@ export interface QuizBackend {
   archiveUpdateReport(reportId: string, status: ArchiveReportStatus): Promise<{ reportId: string; status: ArchiveReportStatus }>
   archiveListNotices(): Promise<{ notices: ArchiveNotice[] }>
   archiveSaveNotice(input: ArchiveSaveNoticeInput): Promise<{ noticeId: string }>
-  archiveSimilarCandidates(limit: number): Promise<ArchiveSimilarCandidates>
+  archiveSimilarCandidates(limit: number, only?: ArchiveSimilarOnly): Promise<ArchiveSimilarCandidates>
   archiveSimilarMerge(questionA: string, questionB: string): Promise<{ group: string }>
   archiveSimilarDismiss(questionA: string, questionB: string): Promise<{ dismissed: boolean }>
   /** 2問について決める（一緒に出さない／一緒に出してよい／取り消し） */
