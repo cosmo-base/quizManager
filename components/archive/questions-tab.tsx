@@ -227,8 +227,8 @@ export function ArchiveQuestionsTab({
                 時事問題
               </Label>
               <Label className="flex items-center gap-2 font-normal">
-                <Checkbox checked={filter.groupedOnly} onCheckedChange={(c) => set("groupedOnly", Boolean(c))} />
-                似た問題のまとまりに入っている
+                <Checkbox checked={filter.blockedOnly} onCheckedChange={(c) => set("blockedOnly", Boolean(c))} />
+                一緒に出さない問題がある
               </Label>
             </div>
           </div>
@@ -274,10 +274,10 @@ export function ArchiveQuestionsTab({
                     <TableCell>{ARCHIVE_FIELD_LABEL[x.fieldId] ?? x.fieldId}</TableCell>
                     <TableCell className="max-w-md">
                       <span className="line-clamp-2 whitespace-normal">{x.text || <span className="text-muted-foreground">（問題文がありません）</span>}</span>
-                      {(x.timeSensitive || x.similarGroup) && (
+                      {(x.timeSensitive || (x.blocked?.length ?? 0) > 0) && (
                         <span className="mt-0.5 flex flex-wrap gap-1 text-[10px] text-muted-foreground">
                           {x.timeSensitive && <span className="rounded border border-border px-1">時事</span>}
-                          {x.similarGroup && <span className="rounded border border-border px-1 font-mono">似：{x.similarGroup}</span>}
+                          {(x.blocked?.length ?? 0) > 0 && <span className="rounded border border-border px-1">一緒に出さない {x.blocked!.length}</span>}
                         </span>
                       )}
                     </TableCell>
@@ -319,6 +319,8 @@ export function ArchiveQuestionsTab({
         onClose={() => onOpen(null)}
         onSaved={(summary) => setList((prev) => (prev ? prev.map((x) => (x.id === summary.id ? { ...x, ...summary } : x)) : prev))}
         onDraftNotice={onDraftNotice}
+        // 一緒に出す・出さないを変えたら、相手の問題の数も変わるので読み直す
+        onPairsChanged={load}
       />
     </div>
   )

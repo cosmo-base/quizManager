@@ -12,15 +12,14 @@ export interface ArchiveCardData {
   postedOn: string
   platforms: string[]
   status: ArchiveQuestionStatus
-  similarGroup?: string
   /** 選択肢すべて（無ければ correctText だけを出す） */
   choices?: { id: string; text: string }[]
   correct?: string
   correctText?: string
 }
 
-/** 問題1問のカード：ID・出題日・媒体・状態・まとまり・問題文・選択肢（正解に印） */
-export function ArchiveQuestionCard({ q, onOpen, showGroup = true }: { q: ArchiveCardData; onOpen: (id: string) => void; showGroup?: boolean }) {
+/** 問題1問のカード：ID・出題日・媒体・状態・問題文・選択肢（正解に印） */
+export function ArchiveQuestionCard({ q, onOpen }: { q: ArchiveCardData; onOpen: (id: string) => void }) {
   const choices = (q.choices ?? []).filter((c) => c.text.trim())
   return (
     <div className="flex min-w-0 flex-col gap-1.5 rounded-lg bg-muted/40 p-3 text-sm">
@@ -31,7 +30,6 @@ export function ArchiveQuestionCard({ q, onOpen, showGroup = true }: { q: Archiv
         <span>{q.postedOn}</span>
         <span>{q.platforms.map((p) => ARCHIVE_PLATFORM_LABEL[p] ?? p).join("・")}</span>
         {q.status === "stopped" && <Badge variant="destructive">停止中</Badge>}
-        {showGroup && q.similarGroup && <span className="rounded border border-border px-1 font-mono">似：{q.similarGroup}</span>}
       </div>
       <p className="whitespace-pre-wrap">{q.text}</p>
       {choices.length > 0 ? (
