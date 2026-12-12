@@ -45,6 +45,7 @@ export type GasAction =
   | "archiveSimilarCandidates"
   | "archiveSimilarMerge"
   | "archiveSimilarDismiss"
+  | "archivePairSet"
 
 export interface GasRequest<P = unknown> {
   action: GasAction
@@ -399,8 +400,8 @@ export interface ArchiveQuestionSummary {
   difficultyOverride?: ArchiveFixedDifficulty | ""
   /** 運営の見積もり（推定の出発点）。空は未設定。GAS 1.8.0 から */
   difficultyPrior?: ArchiveFixedDifficulty | ""
-  /** 似た問題のまとまり（まとまりの元の問題ID）。空ならなし。GAS 1.8.0 から */
-  similarGroup?: string
+  /** 一緒に出さない問題のID（自動と運営の指定。一緒に出してよいとした組を除く）。GAS 1.9.0 から */
+  blocked?: string[]
   /** 時事問題（サイトに「出題時点の内容です」と出す）。GAS 1.8.0 から */
   timeSensitive?: boolean
   /** 参加者に見せている正答率（null は未集計） */
@@ -453,13 +454,10 @@ export interface ArchiveQuestionDetail {
     displayAccuracy: number | null
     basicAnswers: number
     difficultyPrior?: ArchiveFixedDifficulty | ""
-    similarGroup?: string
     timeSensitive?: boolean
   }
-  /** 同じまとまりのほかの問題。GAS 1.8.0 から */
-  similar?: ArchiveSimilarQuestion[]
-  /** 答えが分かってしまうため、同じ回に出さない問題（どちらかの答えが、もう一方の問題文に出ている）。GAS 1.8.0 から */
-  hintConflicts?: { id: string; text: string; word: string; status: ArchiveQuestionStatus }[]
+  /** 相手の問題ごとの扱い（一緒に出さない／一緒に出してよい）。GAS 1.9.0 から */
+  pairs?: ArchivePairRow[]
   versions: ArchiveVersion[]
   reports: ArchiveReport[]
   /** 保存したときだけ */
@@ -486,9 +484,27 @@ export interface ArchiveSaveQuestionInput {
   /** 以下は版を増やさない。送らなければ変えない（GAS 1.8.0 から） */
   /** 運営の見積もり（空で未設定） */
   difficultyPrior?: ArchiveFixedDifficulty | ""
-  /** 似た問題のまとまり（問題ID。空でまとまりから外す） */
-  similarGroup?: string
   timeSensitive?: boolean
+}
+
+/** 2問についての決め方：一緒に出さない／一緒に出してよい／取り消し（自動の判定に戻す） */
+export type ArchivePairDecision = "block" | "allow" | "clear"
+
+/** 1問から見た相手の問題 */
+export interface ArchivePairRow {
+  id: string
+  text: string
+  correctText: string
+  status: ArchiveQuestionStatus
+  /** 今の扱い */
+  decision: "block" | "allow"
+  /** auto：答えの文字が相手の問題文にある（自動）／manual：運営が決めた */
+  source: "auto" | "manual"
+  /** 自動でも見つかる組なら、その答えの文字 */
+  word: string
+  /** 運営が決めたときの担当者と日時 */
+  by: string
+  at: string
 }
 
 /** 似た問題の候補の1問分 */
@@ -499,11 +515,9 @@ export interface ArchiveSimilarCard {
   postedOn: string
   platforms: string[]
   status: ArchiveQuestionStatus
-  /** 今のまとまり（空ならなし） */
-  similarGroup: string
 }
 
-/** archiveSimilarCandidates：まだ同じまとまりでなく、「違う」としていない組み合わせ（近い順） */
+/** archiveSimilarCandidates：問題文と正解が近いのに、まだ決めていない組（近い順）。自動で一緒に出さない組は除く */
 export interface ArchiveSimilarCandidates {
   /** 候補の全数（返したのは先頭の limit 組） */
   total: number
@@ -512,19 +526,7 @@ export interface ArchiveSimilarCandidates {
     b: ArchiveSimilarCard
     /** 近さ（0〜1） */
     score: number
-    /** 答えが分かってしまう組み合わせとして、すでに同じ回に出さない */
-    hint: boolean
   }[]
-}
-
-/** 同じまとまりの問題（問題の画面に出す） */
-export interface ArchiveSimilarQuestion {
-  id: string
-  text: string
-  /** 正解の選択肢の文字 */
-  correctText: string
-  postedOn: string
-  status: ArchiveQuestionStatus
 }
 
 export interface ArchiveNotice {

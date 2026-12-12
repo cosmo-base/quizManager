@@ -11,14 +11,14 @@ import { EmptyState, PermissionNote } from "@/components/shared/states"
 import { ArchiveQuestionsTab } from "@/components/archive/questions-tab"
 import { ArchiveReportsTab } from "@/components/archive/reports-tab"
 import { ArchiveSimilarTab } from "@/components/archive/similar-tab"
-import { ArchiveGroupsTab } from "@/components/archive/groups-tab"
+import { ArchivePairsTab } from "@/components/archive/pairs-tab"
 import { ArchiveNoticesTab } from "@/components/archive/notices-tab"
 import type { ArchiveSaveNoticeInput } from "@/lib/services/gas-contract"
 
 const TABS = [
   { value: "questions", label: "問題" },
   { value: "similar", label: "似た問題" },
-  { value: "groups", label: "まとまり" },
+  { value: "pairs", label: "一緒に出さない組" },
   { value: "reports", label: "誤り報告" },
   { value: "notices", label: "お知らせ" },
 ] as const
@@ -106,8 +106,8 @@ function ArchiveContent() {
         <TabsContent value="similar">
           <ArchiveSimilarTab canEdit={canEdit} onDraftNotice={draftNotice} />
         </TabsContent>
-        <TabsContent value="groups">
-          <ArchiveGroupsTab canEdit={canEdit} onDraftNotice={draftNotice} />
+        <TabsContent value="pairs">
+          <ArchivePairsTab canEdit={canEdit} onDraftNotice={draftNotice} />
         </TabsContent>
         <TabsContent value="reports">
           <ArchiveReportsTab canEdit={canEdit} onOpenQuestion={openQuestion} />

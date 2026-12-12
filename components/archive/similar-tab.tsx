@@ -10,7 +10,6 @@ import { errorMessage } from "@/lib/archive"
 import { ArchiveQuestionCard } from "./question-card"
 import { ArchiveQuestionEditor } from "./question-editor"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { EmptyState } from "@/components/shared/states"
 
 const PAGE = 100
@@ -18,7 +17,7 @@ const PAGE = 100
 type Candidate = ArchiveSimilarCandidates["candidates"][number]
 const keyOf = (c: Candidate) => `${c.a.id}|${c.b.id}`
 
-/** 似た問題の候補：運営が見て「まとめる（1回に1問まで）」か「違う（候補から外す）」を選ぶ */
+/** 似た問題の候補：運営が見て「一緒に出さない」か「一緒に出してよい」を2問ずつ選ぶ（選んだ組は候補から消える） */
 export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean; onDraftNotice: (draft: ArchiveSaveNoticeInput) => void }) {
   const { state } = useQuiz()
   const backend = getBackend(state.settings.dataMode)
@@ -56,24 +55,15 @@ export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean
   const done = (c: Candidate) =>
     setData((d) => (d ? { total: Math.max(0, d.total - 1), candidates: d.candidates.filter((x) => keyOf(x) !== keyOf(c)) } : d))
 
-  const merge = (c: Candidate) => {
+  const decide = (c: Candidate, decision: "block" | "allow") => {
     setBusy(keyOf(c))
     backend
-      .archiveSimilarMerge(c.a.id, c.b.id)
-      .then((r) => {
-        done(c)
-        toast.success(`${c.a.id} と ${c.b.id} をまとまり ${r.group} にしました`, { description: "1回の練習・テストに1問までになります" })
-      })
-      .catch((e) => toast.error(errorMessage(e)))
-      .finally(() => setBusy(null))
-  }
-  const dismiss = (c: Candidate) => {
-    setBusy(keyOf(c))
-    backend
-      .archiveSimilarDismiss(c.a.id, c.b.id)
+      .archivePairSet(c.a.id, c.b.id, decision)
       .then(() => {
         done(c)
-        toast.success("候補から外しました")
+        toast.success(decision === "block" ? `${c.a.id} と ${c.b.id} を一緒に出さないにしました` : `${c.a.id} と ${c.b.id} を一緒に出してよいにしました`, {
+          description: "出題にすぐ反映されます",
+        })
       })
       .catch((e) => toast.error(errorMessage(e)))
       .finally(() => setBusy(null))
@@ -83,7 +73,7 @@ export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
         <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-          問題文と正解が近い組み合わせを、近い順に並べています。同じ内容を別の媒体・別の日に出したものなら「まとめる」（1回の練習・テストに1問まで）、違えば「違う」（候補から外す）を選びます。
+          問題文と正解が近いのに、まだ決めていない組を近い順に並べています。同じ回に出ると答えが分かってしまう組なら「一緒に出さない」、分からない組なら「一緒に出してよい」を選びます。答えの文字が相手の問題文にある組は、自動で一緒に出さないので、ここには出ません。
           {data && <span className="ml-1 text-foreground">残り {data.total} 組</span>}
         </p>
         <Button variant="outline" onClick={load} disabled={loading}>
@@ -104,7 +94,6 @@ export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean
             <li key={keyOf(c)} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>近さ {Math.round(c.score * 100)}%</span>
-                {c.hint && <Badge variant="outline">答えが出る組（すでに同じ回には出しません）</Badge>}
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {card(c.a)}
@@ -112,11 +101,11 @@ export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean
               </div>
               {canEdit && (
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" disabled={busy !== null} onClick={() => merge(c)}>
-                    まとめる
+                  <Button size="sm" disabled={busy !== null} onClick={() => decide(c, "block")}>
+                    一緒に出さない
                   </Button>
-                  <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => dismiss(c)}>
-                    違う
+                  <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => decide(c, "allow")}>
+                    一緒に出してよい
                   </Button>
                 </div>
               )}
@@ -133,18 +122,9 @@ export function ArchiveSimilarTab({ canEdit, onDraftNotice }: { canEdit: boolean
         questionId={openId}
         canEdit={canEdit}
         onClose={() => setOpenId(null)}
-        onSaved={(sum) => {
-          // 一覧の選択肢と、候補のカードを新しい内容にする。同じまとまりになった組は候補から外す
-          setById((prev) => (prev[sum.id] ? { ...prev, [sum.id]: { ...prev[sum.id], ...sum } } : prev))
-          const patch = (c: ArchiveSimilarCard): ArchiveSimilarCard =>
-            c.id === sum.id ? { ...c, text: sum.text ?? c.text, status: sum.status ?? c.status, similarGroup: sum.similarGroup ?? c.similarGroup } : c
-          setData((d) => {
-            if (!d) return d
-            const next = d.candidates.map((x) => ({ ...x, a: patch(x.a), b: patch(x.b) }))
-            const kept = next.filter((x) => (x.a.similarGroup || x.a.id) !== (x.b.similarGroup || x.b.id))
-            return { total: Math.max(0, d.total - (next.length - kept.length)), candidates: kept }
-          })
-        }}
+        onSaved={(sum) => setById((prev) => (prev[sum.id] ? { ...prev, [sum.id]: { ...prev[sum.id], ...sum } } : prev))}
+        // ポップアップで一緒に出す・出さないを決めたら、決めた組が候補から消えるよう読み直す
+        onPairsChanged={load}
         onDraftNotice={(draft) => {
           setOpenId(null)
           onDraftNotice(draft)

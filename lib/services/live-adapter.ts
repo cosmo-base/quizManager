@@ -60,4 +60,5 @@ export const liveBackend: QuizBackend = {
   archiveSimilarCandidates: (limit) => callGas("archiveSimilarCandidates", { limit }, "似た問題の候補の読み込み"),
   archiveSimilarMerge: (questionA, questionB) => callGas("archiveSimilarMerge", { questionA, questionB }, "似た問題のまとめ"),
   archiveSimilarDismiss: (questionA, questionB) => callGas("archiveSimilarDismiss", { questionA, questionB }, "似た問題の候補の除外"),
+  archivePairSet: (questionA, questionB, decision) => callGas("archivePairSet", { questionA, questionB, decision }, "一緒に出す・出さないの保存"),
 }
