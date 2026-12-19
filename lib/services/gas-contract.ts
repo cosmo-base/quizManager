@@ -46,6 +46,8 @@ export type GasAction =
   | "archiveSimilarMerge"
   | "archiveSimilarDismiss"
   | "archivePairSet"
+  | "archiveListSubmissions"
+  | "archiveDecideSubmission"
 
 export interface GasRequest<P = unknown> {
   action: GasAction
@@ -535,6 +537,68 @@ export interface ArchiveSimilarCandidates {
     reviewNote?: string
   }[]
 }
+
+/* ---------- 問題の公募（Archive の GAS 1.11.0 から） ---------- */
+
+/** 公募の投稿の状態：未審査／採用／不採用 */
+export type ArchiveSubmissionStatus = "received" | "accepted" | "rejected"
+
+/** 似た既存の問題（投稿ごとに上位3件。似た問題の候補と同じ物差し） */
+export interface ArchiveSubmissionSimilar {
+  questionId: string
+  text: string
+  correctText: string
+  status: ArchiveQuestionStatus
+  /** 近さ（0〜1） */
+  score: number
+}
+
+/** サイトの「問題を投稿」から届いた1件。投稿した人は Archive の GAS が返さない */
+export interface ArchiveSubmission {
+  submissionId: string
+  createdAt: string
+  text: string
+  choices: Record<ArchiveChoiceId, string>
+  correct: ArchiveChoiceId
+  explanation: string
+  /** 参考にしたページの URL */
+  references: string[]
+  fieldId: ArchiveFieldId
+  /** 投稿した人の想定（空は「わからない」） */
+  difficulty: ArchiveFixedDifficulty | ""
+  status: ArchiveSubmissionStatus
+  /** 運営のメモ（投稿した人には知らせない） */
+  note: string
+  decidedBy: string
+  decidedAt: string
+  /** 採用で作った問題（C-0001 形式） */
+  questionId: string
+  /** 未審査のときだけ */
+  similar?: ArchiveSubmissionSimilar[]
+}
+
+export interface ArchiveSubmissionList {
+  submissions: ArchiveSubmission[]
+  counts: Record<ArchiveSubmissionStatus, number>
+}
+
+/** 審査：不採用（note だけ）／採用（運営が直した内容で、新しい問題としてすぐ公開する） */
+export type ArchiveDecideSubmissionInput =
+  | { submissionId: string; decision: "reject"; note: string }
+  | {
+      submissionId: string
+      decision: "accept"
+      note: string
+      text: string
+      choices: Record<ArchiveChoiceId, string>
+      correct: ArchiveChoiceId
+      explanation: string
+      references: ArchiveReference[]
+      fieldId: ArchiveFieldId
+      /** 必須：SNS の回答がないため、出題の難易度はここから始まる */
+      difficultyPrior: ArchiveFixedDifficulty
+      timeSensitive: boolean
+    }
 
 /** 似た問題の候補の絞り込み：review（未確認だけ）／similar（近い組だけ）／""（両方） */
 export type ArchiveSimilarOnly = "" | "review" | "similar"

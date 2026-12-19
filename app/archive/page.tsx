@@ -13,6 +13,7 @@ import { ArchiveReportsTab } from "@/components/archive/reports-tab"
 import { ArchiveSimilarTab } from "@/components/archive/similar-tab"
 import { ArchivePairsTab } from "@/components/archive/pairs-tab"
 import { ArchiveNoticesTab } from "@/components/archive/notices-tab"
+import { ArchiveSubmissionsTab } from "@/components/archive/submissions-tab"
 import type { ArchiveSaveNoticeInput } from "@/lib/services/gas-contract"
 
 const TABS = [
@@ -20,6 +21,7 @@ const TABS = [
   { value: "similar", label: "似た問題" },
   { value: "pairs", label: "一緒に出さない組" },
   { value: "reports", label: "誤り報告" },
+  { value: "submissions", label: "公募" },
   { value: "notices", label: "お知らせ" },
 ] as const
 type TabValue = (typeof TABS)[number]["value"]
@@ -70,7 +72,7 @@ function ArchiveContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="過去問サイト"
-        description="出題済みの問題（過去問サイトに公開しているもの）の修正、参加者からの誤り報告、サイトのお知らせを管理します。保存するとすぐサイトに反映されます。"
+        description="出題済みの問題（過去問サイトに公開しているもの）の修正、参加者からの誤り報告と問題の公募、サイトのお知らせを管理します。保存するとすぐサイトに反映されます。"
         actions={
           <a href={ARCHIVE_SITE_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline">
             サイトを開く
@@ -111,6 +113,9 @@ function ArchiveContent() {
         </TabsContent>
         <TabsContent value="reports">
           <ArchiveReportsTab canEdit={canEdit} onOpenQuestion={openQuestion} />
+        </TabsContent>
+        <TabsContent value="submissions">
+          <ArchiveSubmissionsTab canEdit={canEdit} onDraftNotice={draftNotice} />
         </TabsContent>
         <TabsContent value="notices">
           <ArchiveNoticesTab canEdit={canEdit} draft={noticeDraft} onDraftUsed={() => setNoticeDraft(null)} onOpenQuestion={openQuestion} />

@@ -61,4 +61,6 @@ export const liveBackend: QuizBackend = {
   archiveSimilarMerge: (questionA, questionB) => callGas("archiveSimilarMerge", { questionA, questionB }, "似た問題のまとめ"),
   archiveSimilarDismiss: (questionA, questionB) => callGas("archiveSimilarDismiss", { questionA, questionB }, "似た問題の候補の除外"),
   archivePairSet: (questionA, questionB, decision) => callGas("archivePairSet", { questionA, questionB, decision }, "一緒に出す・出さないの保存"),
+  archiveListSubmissions: (status) => callGas("archiveListSubmissions", { status }, "公募の投稿の読み込み"),
+  archiveDecideSubmission: (input) => callGas("archiveDecideSubmission", input, "公募の審査"),
 }

@@ -1,6 +1,6 @@
 import type { AIInsight, FactCheck, Integration, PostJob, Question, ResponseSnapshot } from "@/lib/types"
 import type { ChoiceLabel, Role } from "@/lib/types"
-import type { ArchiveNotice, ArchiveQuestionDetail, ArchiveQuestionSummary, ArchiveReport, ArchiveReportStatus, ArchiveSaveNoticeInput, ArchiveSaveQuestionInput, ArchiveSimilarCandidates, ArchivePairDecision, ArchiveSimilarOnly } from "./gas-contract"
+import type { ArchiveNotice, ArchiveQuestionDetail, ArchiveQuestionSummary, ArchiveReport, ArchiveReportStatus, ArchiveSaveNoticeInput, ArchiveSaveQuestionInput, ArchiveSimilarCandidates, ArchivePairDecision, ArchiveSimilarOnly, ArchiveSubmissionStatus, ArchiveSubmissionList, ArchiveDecideSubmissionInput } from "./gas-contract"
 import type { GasAutomationStatus, GasMe, GasPastQuestion, GasPostJob, GasQuestion, GasRoleRequest, GasStatus, GasUser, GenerateQuestionsInput, GenerateQuestionsResult, ImportQuestionInput, ImportQuestionsResult, SaveQuestionInput } from "./gas-contract"
 
 export interface InsightRequest {
@@ -74,6 +74,10 @@ export interface QuizBackend {
   archiveSimilarDismiss(questionA: string, questionB: string): Promise<{ dismissed: boolean }>
   /** 2問について決める（一緒に出さない／一緒に出してよい／取り消し） */
   archivePairSet(questionA: string, questionB: string, decision: ArchivePairDecision): Promise<{ questionA: string; questionB: string; decision: ArchivePairDecision }>
+  /** 公募の投稿の一覧（status：未審査が初期。all ですべて） */
+  archiveListSubmissions(status: ArchiveSubmissionStatus | "all"): Promise<ArchiveSubmissionList>
+  /** 公募の審査（採用すると C-0001 形式の問題として公開） */
+  archiveDecideSubmission(input: ArchiveDecideSubmissionInput): Promise<{ submissionId: string; status: ArchiveSubmissionStatus; questionId: string }>
 }
 
 export class NotConnectedError extends Error {
