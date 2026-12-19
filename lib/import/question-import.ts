@@ -98,7 +98,7 @@ export function parsePlatform(raw: string, fallback: ImportPlatform): ImportPlat
 
 type SetDifficulty = Exclude<Difficulty, "auto">
 
-/** 難易度の列：初級・中級・上級（1〜3、やさしい・ふつう・難しい、beginner など）。空なら未設定 */
+/** 難易度の列：初級・中級・上級・専門家（1〜4、やさしい・ふつう・難しい、beginner など）。空なら未設定 */
 export function parseDifficulty(raw: string): { value: SetDifficulty | null; error?: string } {
   const v = norm(raw)
   if (!v) return { value: null }
@@ -106,8 +106,9 @@ export function parseDifficulty(raw: string): { value: SetDifficulty | null; err
     初級: "beginner", 初: "beginner", 易: "beginner", やさしい: "beginner", かんたん: "beginner", 簡単: "beginner", "1": "beginner", "★": "beginner", beginner: "beginner", easy: "beginner",
     中級: "intermediate", 中: "intermediate", ふつう: "intermediate", 普通: "intermediate", "2": "intermediate", "★★": "intermediate", intermediate: "intermediate", normal: "intermediate", medium: "intermediate",
     上級: "advanced", 上: "advanced", 難: "advanced", 難しい: "advanced", むずかしい: "advanced", "3": "advanced", "★★★": "advanced", advanced: "advanced", hard: "advanced",
+    専門家: "expert", 専門: "expert", "4": "expert", "★★★★": "expert", expert: "expert",
   }
-  return map[v] ? { value: map[v] } : { value: null, error: `難易度「${raw}」が読めません（初級・中級・上級のどれか）` }
+  return map[v] ? { value: map[v] } : { value: null, error: `難易度「${raw}」が読めません（初級・中級・上級・専門家のどれか）` }
 }
 
 /** 分類の列：画面の分類の名前か ID。空なら未設定 */
@@ -278,7 +279,7 @@ function validations(categories: Category[]): string {
     `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${ref}"><formula1>"${esc(items.join(","))}"</formula1></dataValidation>`
   const items = [
     list("A2:A1000", ["X", "Discord", "両方"]),
-    list("J2:J1000", ["初級", "中級", "上級"]),
+    list("J2:J1000", ["初級", "中級", "上級", "専門家"]),
     ...(categories.length ? [list("K2:K1000", categories.map((c) => c.name))] : []),
   ]
   return `<dataValidations count="${items.length}">${items.join("")}</dataValidations>`

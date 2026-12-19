@@ -685,6 +685,7 @@ export const DEFAULT_SETTINGS: SystemSettings = {
       beginner: "宇宙に興味を持ち始めた人が知っている、または直感で答えられる",
       intermediate: "ニュースや解説記事を日常的に読む人が答えられる",
       advanced: "専門的な知識や正確な数値・年号の記憶が必要",
+      expert: "専門分野の深い知識が必要で、詳しい人でも正答率が1割ほどになる",
     },
     qualityItems: [
       { key: "interest", label: "興味・発見", enabled: true },

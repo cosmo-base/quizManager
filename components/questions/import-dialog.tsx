@@ -506,7 +506,7 @@ function ReviewRow({
                   id={`${id}-difficulty`}
                   value={row.difficulty ?? "auto"}
                   onChange={(v) => onChange({ difficulty: v === "auto" ? null : v, difficultyError: undefined })}
-                  options={[{ value: "auto", label: "未設定" }, ...(["beginner", "intermediate", "advanced"] as const).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))]}
+                  options={[{ value: "auto", label: "未設定" }, ...(["beginner", "intermediate", "advanced", "expert"] as const).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))]}
                 />
               </div>
               <div className="flex flex-col gap-1.5 sm:col-span-3">

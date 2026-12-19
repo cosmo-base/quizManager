@@ -28,6 +28,7 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   beginner: "初級",
   intermediate: "中級",
   advanced: "上級",
+  expert: "専門家",
 }
 
 /** 問題に付いた難易度の表示（"auto" は未設定） */

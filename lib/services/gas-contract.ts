@@ -166,7 +166,7 @@ export interface GenerateQuestionsInput {
   platform: Exclude<Platform, "instagram">
   count: number
   theme?: string
-  difficulty?: "auto" | "beginner" | "intermediate" | "advanced"
+  difficulty?: "auto" | "beginner" | "intermediate" | "advanced" | "expert"
   instructions?: string
   plannedDate?: string
   /** 分類の ID。指定するとすべてその分類で作る */
