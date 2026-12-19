@@ -27,7 +27,7 @@ const STATUS_OPTIONS: { value: QuestionStatus; label: string }[] = [
 
 const DIFFICULTY_OPTIONS: { value: Difficulty; label: string }[] = [
   { value: "auto", label: "未設定" },
-  ...(["beginner", "intermediate", "advanced"] as const).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] })),
+  ...(["beginner", "intermediate", "advanced", "expert"] as const).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] })),
 ]
 
 export function LiveQuestionDialog({ q, open, onOpenChange }: { q?: Question; open: boolean; onOpenChange: (o: boolean) => void }) {

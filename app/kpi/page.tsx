@@ -187,7 +187,7 @@ export default function KpiPage() {
               <SimpleBarChart
                 label="平均回答数"
                 color="var(--chart-3)"
-                data={(["beginner", "intermediate", "advanced", ...(kpi.byDifficulty.has("auto") ? (["auto"] as const) : [])] as const).map((d) => {
+                data={(["beginner", "intermediate", "advanced", ...(kpi.byDifficulty.has("expert") ? (["expert"] as const) : []), ...(kpi.byDifficulty.has("auto") ? (["auto"] as const) : [])] as const).map((d) => {
                   const a = kpi.byDifficulty.get(d)
                   return { name: QUESTION_DIFFICULTY_LABEL[d], value: a && a.posts ? Math.round(a.responses / a.posts) : 0 }
                 })}

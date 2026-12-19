@@ -3,7 +3,7 @@
 
 export type Platform = "x" | "discord" | "instagram"
 export type ChoiceLabel = "A" | "B" | "C"
-export type Difficulty = "auto" | "beginner" | "intermediate" | "advanced"
+export type Difficulty = "auto" | "beginner" | "intermediate" | "advanced" | "expert"
 export type QuestionFormat = "auto" | "name" | "number" | "description" | "year"
 export type Timeliness = "auto" | "current" | "evergreen"
 export type Role = "admin" | "editor" | "approver" | "viewer"
