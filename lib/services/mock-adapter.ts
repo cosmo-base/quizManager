@@ -143,4 +143,6 @@ export const mockBackend: QuizBackend = {
   archiveSimilarMerge: archiveNotInDemo,
   archiveSimilarDismiss: archiveNotInDemo,
   archivePairSet: archiveNotInDemo,
+  archiveListSubmissions: archiveNotInDemo,
+  archiveDecideSubmission: archiveNotInDemo,
 }
